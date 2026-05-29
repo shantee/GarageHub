@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Garage</string>
+    <string name="title_activity_main">Garage</string>
+    <string name="package_name">fr.zfx.garage</string>
+    <string name="custom_url_scheme">fr.zfx.garage</string>
+</resources>

@@ -1,0 +1,1078 @@
+<!doctype html>
+<html lang="fr">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Garage</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      color: white;
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(to right, #f0f0f078 1px, #175f919c 1px),
+        linear-gradient(to bottom, #ffffff73 1px, #0547647d 1px),
+        radial-gradient(circle 600px at 0% 200px, #1a4291, #076b85c4),
+        radial-gradient(circle 600px at 100% 200px, #0781c3, #007aff);
+      background-size: 20px 20px, 20px 20px, 100% 100%, 100% 100%;
+      position: relative;
+      overflow-x: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 82px 18px 18px;
+    }
+
+    .header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 64px;
+      background: rgb(6 44 82 / 70%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      box-shadow: 0 4px 5px rgba(0, 0, 0, 0.3);
+    }
+
+    .headerTitle {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, #ffffff, #c7d2fe);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 2px 10px rgba(199, 210, 254, 0.2);
+    }
+
+    .wemosIndicator {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+      background: rgba(0, 0, 0, .28);
+      border: 1px solid rgba(255, 255, 255, .16);
+      color: white;
+      max-width: 116px;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .wemosIndicator .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex: 0 0 auto;
+      background: #ffd84d;
+      box-shadow: 0 0 12px #ffd84d;
+    }
+
+    .wemosIndicator.connected .dot {
+      background: #2dff00;
+      box-shadow: 0 0 14px #2dff00;
+    }
+
+    .wemosIndicator.disconnected .dot {
+      background: #ff3434;
+      box-shadow: 0 0 14px #ff3434;
+    }
+
+    .wemosIndicator.checking .dot {
+      background: #ffd84d;
+      box-shadow: 0 0 14px #ffd84d;
+      animation: pulseDot 1s infinite;
+    }
+
+    @keyframes pulseDot {
+
+      0%,
+      100% {
+        opacity: .45;
+        transform: scale(.85);
+      }
+
+      50% {
+        opacity: 1;
+        transform: scale(1.12);
+      }
+    }
+
+    .menuBtn {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 44px;
+      height: 44px;
+      border: 0;
+      border-radius: 2px;
+      background: rgb(0 221 255 / 44%);
+      color: white;
+      font-size: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 21;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 2px rgba(0, 0, 0, 0.1);
+    }
+
+    .menuBtn:hover {
+      background: rgb(0 221 255 / 65%);
+      transform: translateY(-50%) scale(1.05);
+      box-shadow: 0 6px 4px rgba(0, 0, 0, 0.15);
+    }
+
+    .menuBtn:active {
+      transform: translateY(-50%) scale(0.95);
+      background: rgb(0 221 255 / 30%);
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: -310px;
+      width: 300px;
+      height: 100vh;
+      background: rgba(4, 6, 22, .96);
+      border-right: 1px solid rgba(255, 255, 255, .18);
+      box-shadow: 20px 0 60px rgba(0, 0, 0, .55);
+      padding: 18px;
+      z-index: 30;
+      transition: left .18s ease;
+      overflow-y: auto;
+    }
+
+    .drawer.open {
+      left: 0;
+    }
+
+    .drawer h2 {
+      margin: 8px 0 18px;
+      font-size: 28px;
+    }
+
+    .drawer button,
+    .drawer input {
+      width: 100%;
+      margin: 7px 0;
+    }
+
+    .drawer button {
+      border: 0;
+      border-radius: 14px;
+      padding: 14px;
+      font-weight: 800;
+      font-size: 15px;
+      background: #b892ff;
+      color: #080014;
+    }
+
+    .drawer .danger {
+      background: #ff7676;
+    }
+
+    .drawer .green {
+      background: #9dff8a;
+    }
+
+    .drawer .blue {
+      background: #69e6ff;
+    }
+
+    .drawer .yellow {
+      background: #ffd84d;
+    }
+
+    .drawer input {
+      border: 1px solid rgba(255, 255, 255, .25);
+      border-radius: 12px;
+      padding: 12px;
+      background: rgba(255, 255, 255, .08);
+      color: white;
+      font-size: 14px;
+    }
+
+    .label {
+      margin-top: 14px;
+      opacity: .7;
+      font-size: 12px;
+      text-align: left;
+    }
+
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .5);
+      z-index: 25;
+    }
+
+    .overlay.show {
+      display: block;
+    }
+
+    .card {
+      width: 100%;
+      padding: 28px;
+      border-radius: 5px;
+      background: rgba(5, 8, 26, 0.923);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.60);
+      text-align: center;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .mainButtonContainer {
+      position: relative;
+      display: block;
+      margin: 20px 0 35px 0;
+    }
+
+    .mainButton {
+      color: white;
+      font-family: Helvetica, sans-serif;
+      font-weight: bold;
+      font-size: 36px;
+      line-height: 1.1;
+      text-align: center;
+      text-decoration: none;
+      background-color: #ff8e00;
+      display: block;
+      position: relative;
+      padding: 20px 40px;
+      width: 100%;
+      border: none;
+      outline: none;
+      cursor: pointer;
+      overflow: hidden;
+      isolation: isolate;
+      -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+      text-shadow: 0px 1px 0px #000;
+      -webkit-box-shadow: inset 0 1px 0 #FFE5C4, 0 10px 0 #915100;
+      -moz-box-shadow: inset 0 1px 0 #FFE5C4, 0 10px 0 #915100;
+      box-shadow: inset 0 1px 0 #FFE5C4, 0 10px 0 #915100;
+      border-radius: 5px;
+      z-index: 2;
+    }
+
+    .mainButton:active {
+      top: 10px;
+      background-color: #F78900;
+      -webkit-box-shadow: inset 0 1px 0 #FFE5C4, inset 0 -3px 0 #915100;
+      -moz-box-shadow: inset 0 1px 0 #FFE5C4, inset 0 -3px 0 #915100;
+      box-shadow: inset 0 1px 0 #FFE5C4, inset 0 -3px 0 #915100;
+    }
+
+    .mainButton:disabled {
+      cursor: wait;
+    }
+
+    .doorFill {
+      position: absolute;
+      inset: 0;
+      width: 0%;
+      background: linear-gradient(90deg, #00e5ff, #00ff88, #ffe45e);
+      z-index: 0;
+      opacity: 0.95;
+      border-radius: inherit;
+    }
+
+    .doorShine {
+      position: absolute;
+      top: 0;
+      left: -60%;
+      width: 40%;
+      height: 100%;
+      background: linear-gradient(110deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+      z-index: 1;
+      opacity: 0;
+      border-radius: inherit;
+    }
+
+    .buttonText,
+    .buttonTimer {
+      position: relative;
+      z-index: 3;
+    }
+
+    .buttonTimer {
+      display: none;
+      margin-top: 8px;
+      font-size: 18px;
+      letter-spacing: 1px;
+    }
+
+    .mainButton.loading .doorFill {
+      animation: garageFill 14s linear forwards;
+    }
+
+    .mainButton.loading .doorShine {
+      opacity: 1;
+      animation: garageShine 1.6s linear infinite;
+    }
+
+    .mainButton.loading .buttonTimer {
+      display: block;
+    }
+
+    .mainButton.loading {
+      background-color: #006f8f;
+      text-shadow: 0 2px 0 #003344;
+    }
+
+    .mainButton.boom {
+      animation: garageBoom 700ms ease-out;
+    }
+
+    .mainButton.boom::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background:
+        radial-gradient(circle, rgba(255, 255, 255, 0.95) 0 6%, rgba(255, 228, 94, 0.8) 7% 13%, transparent 35%),
+        conic-gradient(from 0deg, transparent, rgba(0, 245, 255, 0.6), transparent, rgba(255, 60, 172, 0.6), transparent);
+      transform: scale(0);
+      opacity: 0;
+      z-index: 4;
+      pointer-events: none;
+      animation: garageFlash 750ms ease-out forwards;
+    }
+
+    .mainButton.failed {
+      background-color: #cc2222;
+      animation: garageError 450ms ease-in-out;
+    }
+
+    .mainButtonContainer:after {
+      content: "";
+      height: 100%;
+      width: 100%;
+      padding: 4px;
+      position: absolute;
+      bottom: -15px;
+      left: -4px;
+      z-index: 1;
+      background-color: #2B1800;
+      border-radius: 5px;
+      box-sizing: content-box;
+    }
+
+    @keyframes garageFill {
+      from {
+        width: 0%;
+      }
+
+      to {
+        width: 100%;
+      }
+    }
+
+    @keyframes garageShine {
+      from {
+        left: -60%;
+      }
+
+      to {
+        left: 120%;
+      }
+    }
+
+    @keyframes garageBoom {
+      0% {
+        transform: scale(1);
+      }
+
+      35% {
+        transform: scale(1.04);
+        filter: brightness(1.45);
+      }
+
+      100% {
+        transform: scale(1);
+        filter: brightness(1);
+      }
+    }
+
+    @keyframes garageFlash {
+      0% {
+        transform: scale(0);
+        opacity: 0;
+      }
+
+      35% {
+        transform: scale(1);
+        opacity: 1;
+      }
+
+      100% {
+        transform: scale(1.7);
+        opacity: 0;
+      }
+    }
+
+    @keyframes garageError {
+
+      0%,
+      100% {
+        transform: translateX(0);
+      }
+
+      25% {
+        transform: translateX(-8px);
+      }
+
+      50% {
+        transform: translateX(8px);
+      }
+
+      75% {
+        transform: translateX(-5px);
+      }
+    }
+
+    .actionGrid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .actionBtn {
+      border: none;
+      color: #fff;
+      cursor: pointer;
+      padding: 0 12px 0 64px;
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 900;
+      font-size: 14px;
+      outline: none;
+      position: relative;
+      transition: all 0.2s;
+      border-radius: 4px;
+      overflow: hidden;
+      box-shadow: 0 7px 0 rgba(0, 0, 0, 0.35);
+      text-shadow: 0 1px 0 rgba(0, 0, 0, .45);
+    }
+
+    .actionBtn:active {
+      top: 4px;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+    }
+
+    .actionBtn .actionIcon {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 54px;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 25px;
+      font-weight: 900;
+    }
+
+    .actionBtn .actionLabel {
+      display: block;
+      line-height: 1.15;
+    }
+
+    .btnInfo {
+      background: #3498db;
+    }
+
+    .btnInfo:hover,
+    .btnInfo:active {
+      background: #2980b9;
+    }
+
+    .btnLong {
+      background: #2ecc71;
+    }
+
+    .btnLong:hover,
+    .btnLong:active {
+      background: #27ae60;
+    }
+
+    .status {
+      margin-top: 20px;
+      padding: 14px;
+      border-radius: 2px;
+      background: rgb(1 5 22 / 87%);
+      border: 1px solid rgba(255, 255, 255, .12);
+      font-size: 14px;
+      line-height: 1.55;
+      text-align: left;
+      white-space: pre-wrap;
+      min-height: 110px;
+      max-height: 610px;
+      overflow: auto;
+    }
+
+    .status b {
+      color: #2dff00;
+    }
+
+    .okLine {
+      color: #2dff00;
+      font-weight: 900;
+      text-shadow: 0 0 8px rgba(45, 255, 0, .35);
+    }
+
+    .badLine {
+      color: #ff3434;
+      font-weight: 900;
+      text-shadow: 0 0 8px rgba(255, 52, 52, .35);
+    }
+
+    .warnLine {
+      color: #ffd84d;
+      font-weight: 900;
+      text-shadow: 0 0 8px rgba(255, 216, 77, .35);
+    }
+
+    hr {
+      border: 0;
+      border-top: 1px solid rgba(255, 255, 255, .14);
+      margin: 16px 0;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="header">
+    <button class="menuBtn" onclick="openMenu()">☰</button>
+    <h1 class="headerTitle">GARAGE</h1>
+    <div id="wemosIndicator" class="wemosIndicator checking">
+      <span class="dot"></span>
+      <span id="wemosText">TEST</span>
+    </div>
+  </header>
+
+  <div class="overlay" id="overlay" onclick="closeMenu()"></div>
+
+  <div class="drawer" id="drawer">
+    <h2>Options</h2>
+
+    <button class="yellow" onclick="runEndpoint('/open', 'Impulsion garage')">OUVRIR / IMPULSION</button>
+
+    <hr>
+
+    <button class="green" onclick="runEndpoint('/ping', 'Ping')">PING</button>
+    <button class="green" onclick="runEndpoint('/info', 'Infos', 8000)">INFOS</button>
+    <button class="green" onclick="runEndpoint('/scan', 'Scan Wi-Fi', 12000)">SCAN WI-FI</button>
+    <button class="blue" onclick="runEndpoint('/wifi', 'Reconnect Wi-Fi', 8000)">RECONNECT WI-FI</button>
+    <button onclick="testBoth()">TEST DES 2 IP</button>
+
+    <hr>
+
+    <button class="danger" onclick="rebootWemos()">REBOOT WEMOS</button>
+
+    <hr>
+
+    <div class="label">IP normale</div>
+    <input id="normalUrl" value="http://192.168.1.29">
+
+    <div class="label">IP secours</div>
+    <input id="backupUrl" value="http://192.168.4.1">
+
+    <button onclick="saveSettings()">SAUVER LES IP</button>
+  </div>
+
+  <div class="card">
+
+    <div class="mainButtonContainer">
+      <button id="mainGarageButton" class="mainButton" onclick="openGarage()">
+        <span class="doorFill"></span>
+        <span class="doorShine"></span>
+        <span class="buttonText">OUVRIR<br>FERMER</span>
+        <span class="buttonTimer">14s</span>
+      </button>
+    </div>
+
+    <div class="actionGrid">
+      <button class="actionBtn btnInfo" onclick="getInfo()">
+        <span class="actionIcon">i</span>
+        <span class="actionLabel">Infos</span>
+      </button>
+
+      <button class="actionBtn btnLong" onclick="longPress()">
+        <span class="actionIcon">⏱</span>
+        <span class="actionLabel">Appui<br>long</span>
+      </button>
+    </div>
+
+    <div class="status" id="status"><b>État :</b> prêt</div>
+
+  </div>
+
+  <script>
+    const DEFAULT_NORMAL = "http://192.168.1.29";
+    const DEFAULT_BACKUP = "http://192.168.4.1";
+
+    const DOOR_MOVE_MS = 14000;
+    let garageBusy = false;
+    let garageCountdown = null;
+    let garageAnimationStart = 0;
+    let lastWemosBase = "";
+    let homeStatusVisible = false;
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function loadSettings() {
+      document.getElementById("normalUrl").value = localStorage.getItem("normalUrl") || DEFAULT_NORMAL;
+      document.getElementById("backupUrl").value = localStorage.getItem("backupUrl") || DEFAULT_BACKUP;
+    }
+
+    function saveSettings() {
+      localStorage.setItem("normalUrl", document.getElementById("normalUrl").value.trim());
+      localStorage.setItem("backupUrl", document.getElementById("backupUrl").value.trim());
+      setStatus("<b>OK :</b> adresses sauvegardées");
+      checkWemos(true);
+    }
+
+    function getUrls() {
+      return [
+        document.getElementById("normalUrl").value.trim() || DEFAULT_NORMAL,
+        document.getElementById("backupUrl").value.trim() || DEFAULT_BACKUP
+      ];
+    }
+
+    function openMenu() {
+      document.getElementById("drawer").classList.add("open");
+      document.getElementById("overlay").classList.add("show");
+    }
+
+    function closeMenu() {
+      document.getElementById("drawer").classList.remove("open");
+      document.getElementById("overlay").classList.remove("show");
+    }
+
+    function setStatus(text) {
+      document.getElementById("status").innerHTML = text;
+      homeStatusVisible = false;
+    }
+
+    function setHomeStatus(state, detail, base) {
+      let cls = "warnLine";
+      let label = "détection en cours...";
+
+      if (state === "connected") {
+        cls = "okLine";
+        label = "détecté";
+      }
+
+      if (state === "disconnected") {
+        cls = "badLine";
+        label = "non détecté";
+      }
+
+      let html = "";
+      html += "<b>État :</b> prêt\n";
+      html += "<span class='" + cls + "'>Wemos : " + label + "</span>";
+
+      if (detail) {
+        html += "\n" + escapeHtml(detail);
+      }
+
+      if (base) {
+        html += "\n<b>Via :</b> " + escapeHtml(base);
+      }
+
+      document.getElementById("status").innerHTML = html;
+      homeStatusVisible = true;
+    }
+
+    function setWemosIndicator(state, text) {
+      const box = document.getElementById("wemosIndicator");
+      const label = document.getElementById("wemosText");
+
+      box.classList.remove("connected", "disconnected", "checking");
+      box.classList.add(state);
+      label.textContent = text;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function getNativeHttp() {
+      if (
+        window.Capacitor &&
+        window.Capacitor.Plugins &&
+        window.Capacitor.Plugins.CapacitorHttp
+      ) {
+        return window.Capacitor.Plugins.CapacitorHttp;
+      }
+      return null;
+    }
+
+    async function httpGet(url, timeoutMs = 5000) {
+      const CapacitorHttp = getNativeHttp();
+
+      if (CapacitorHttp) {
+        const response = await CapacitorHttp.get({
+          url: url,
+          connectTimeout: timeoutMs,
+          readTimeout: timeoutMs
+        });
+
+        if (response.status < 200 || response.status >= 300) {
+          throw new Error("HTTP " + response.status);
+        }
+
+        let data = response.data;
+        if (typeof data !== "string") data = JSON.stringify(data, null, 2);
+
+        return {
+          text: data,
+          mode: "CapacitorHttp",
+          status: response.status
+        };
+      }
+
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+      const response = await fetch(url, {
+        method: "GET",
+        signal: controller.signal
+      });
+
+      clearTimeout(timer);
+
+      if (!response.ok) {
+        throw new Error("HTTP " + response.status);
+      }
+
+      return {
+        text: await response.text(),
+        mode: "fetch",
+        status: response.status
+      };
+    }
+
+    async function tryRequest(path, timeoutMs = 5000) {
+      const urls = getUrls();
+      let errors = [];
+
+      for (const base of urls) {
+        const url = base + path;
+
+        try {
+          const result = await httpGet(url, timeoutMs);
+
+          lastWemosBase = base;
+
+          return {
+            ok: true,
+            base,
+            url,
+            text: result.text,
+            mode: result.mode,
+            status: result.status
+          };
+        } catch (e) {
+          errors.push(url + " → " + e.message);
+        }
+      }
+
+      return {
+        ok: false,
+        text: errors.join("\n")
+      };
+    }
+
+    async function checkWemos(showText) {
+      setWemosIndicator("checking", "TEST");
+
+      if (homeStatusVisible || showText) {
+        setHomeStatus("checking", "test de connexion en cours...", "");
+      }
+
+      const r = await tryRequest("/ping", 2500);
+
+      if (r.ok) {
+        const via = r.base.includes("192.168.4.1") ? "SECOURS" : "OK";
+        setWemosIndicator("connected", via);
+
+        if (showText || homeStatusVisible) {
+          setHomeStatus("connected", "réponse : " + r.text, r.base);
+        }
+
+        return true;
+      }
+
+      setWemosIndicator("disconnected", "ABSENT");
+
+      if (showText || homeStatusVisible) {
+        setHomeStatus("disconnected", "aucune réponse du Wemos", "");
+      }
+
+      return false;
+    }
+
+    async function runEndpoint(path, label, timeoutMs = 5000) {
+      closeMenu();
+      setStatus("<b>État :</b> " + escapeHtml(label) + " en cours...");
+
+      const r = await tryRequest(path, timeoutMs);
+
+      if (r.ok) {
+        const via = r.base.includes("192.168.4.1") ? "SECOURS" : "OK";
+        setWemosIndicator("connected", via);
+
+        setStatus(
+          "<b>OK :</b> " + escapeHtml(label) + "\n" +
+          "<span class='okLine'>Wemos : détecté</span>\n" +
+          "<b>Via :</b> " + escapeHtml(r.base) + "\n" +
+          "<b>Mode :</b> " + escapeHtml(r.mode) + "\n\n" +
+          escapeHtml(r.text)
+        );
+      } else {
+        setWemosIndicator("disconnected", "ABSENT");
+
+        setStatus(
+          "<span class='badLine'>Wemos : non détecté</span>\n" +
+          "<b>Erreur :</b> " + escapeHtml(label) + " impossible\n\n" +
+          escapeHtml(r.text)
+        );
+      }
+    }
+
+    function startGarageAnimation() {
+      if (garageBusy) return false;
+
+      garageBusy = true;
+      garageAnimationStart = Date.now();
+
+      const btn = document.getElementById("mainGarageButton");
+      const text = btn.querySelector(".buttonText");
+      const timer = btn.querySelector(".buttonTimer");
+
+      btn.disabled = true;
+      btn.classList.remove("loading", "boom", "failed");
+
+      void btn.offsetWidth;
+
+      btn.classList.add("loading");
+
+      text.innerHTML = "MOUVEMENT<br>EN COURS";
+
+      let remaining = 14;
+      timer.textContent = remaining + "s";
+
+      garageCountdown = setInterval(() => {
+        remaining--;
+        timer.textContent = Math.max(remaining, 0) + "s";
+
+        if (remaining <= 0) {
+          clearInterval(garageCountdown);
+        }
+      }, 1000);
+
+      return true;
+    }
+
+    function resetGarageButton() {
+      const btn = document.getElementById("mainGarageButton");
+      const text = btn.querySelector(".buttonText");
+      const timer = btn.querySelector(".buttonTimer");
+
+      clearInterval(garageCountdown);
+
+      btn.disabled = false;
+      btn.classList.remove("loading", "boom", "failed");
+
+      text.innerHTML = "OUVRIR<br>FERMER";
+      timer.textContent = "14s";
+
+      garageBusy = false;
+    }
+
+    async function finishGarageAnimation() {
+      const btn = document.getElementById("mainGarageButton");
+      const text = btn.querySelector(".buttonText");
+      const timer = btn.querySelector(".buttonTimer");
+
+      const elapsed = Date.now() - garageAnimationStart;
+      const remaining = Math.max(0, DOOR_MOVE_MS - elapsed);
+
+      await sleep(remaining);
+
+      clearInterval(garageCountdown);
+
+      btn.classList.remove("loading");
+      btn.classList.add("boom");
+
+      text.innerHTML = "TERMINÉ";
+      timer.textContent = "OK";
+
+      await sleep(1200);
+      resetGarageButton();
+    }
+
+    function failGarageAnimation() {
+      const btn = document.getElementById("mainGarageButton");
+      const text = btn.querySelector(".buttonText");
+      const timer = btn.querySelector(".buttonTimer");
+
+      clearInterval(garageCountdown);
+
+      btn.classList.remove("loading");
+      btn.classList.add("failed");
+
+      text.innerHTML = "ERREUR";
+      timer.textContent = "KO";
+
+      setTimeout(resetGarageButton, 1800);
+    }
+
+    async function openGarage() {
+      if (!startGarageAnimation()) return;
+
+      setStatus("<b>État :</b> commande envoyée au Wemos...");
+
+      const r = await tryRequest("/open", 6000);
+
+      if (!r.ok) {
+        setWemosIndicator("disconnected", "ABSENT");
+        failGarageAnimation();
+
+        setStatus(
+          "<span class='badLine'>Wemos : non détecté</span>\n" +
+          "<b>Erreur :</b> impossible d'envoyer la commande\n\n" +
+          escapeHtml(r.text)
+        );
+
+        return;
+      }
+
+      const via = r.base.includes("192.168.4.1") ? "SECOURS" : "OK";
+      setWemosIndicator("connected", via);
+
+      setStatus(
+        "<b>OK :</b> impulsion garage envoyée\n" +
+        "<span class='okLine'>Wemos : détecté</span>\n" +
+        "<b>Via :</b> " + escapeHtml(r.base) + "\n" +
+        "<b>Mode :</b> " + escapeHtml(r.mode) + "\n\n" +
+        "Animation en cours : 14 secondes."
+      );
+
+      await finishGarageAnimation();
+
+      setStatus(
+        "<b>OK :</b> cycle terminé\n" +
+        "<span class='okLine'>Wemos : détecté</span>\n" +
+        "<b>Dernière commande :</b> ouverture / fermeture"
+      );
+    }
+
+    function longPress() {
+      runEndpoint("/long", "Appui long", 8000);
+    }
+
+    function getInfo() {
+      runEndpoint("/info", "Infos", 9000);
+    }
+
+    async function testBoth() {
+      closeMenu();
+      setStatus("<b>État :</b> test des deux IP...");
+
+      const urls = getUrls();
+      let out = "";
+      let oneOk = false;
+      let okBase = "";
+
+      for (const base of urls) {
+        try {
+          const r = await httpGet(base + "/ping", 5000);
+          oneOk = true;
+          okBase = base;
+          out += base + " → OK (" + r.mode + ") : " + r.text + "\n";
+        } catch (e) {
+          out += base + " → ERREUR : " + e.message + "\n";
+        }
+      }
+
+      if (oneOk) {
+        const via = okBase.includes("192.168.4.1") ? "SECOURS" : "OK";
+        setWemosIndicator("connected", via);
+
+        setStatus(
+          "<span class='okLine'>Wemos : détecté</span>\n\n" +
+          escapeHtml(out)
+        );
+      } else {
+        setWemosIndicator("disconnected", "ABSENT");
+
+        setStatus(
+          "<span class='badLine'>Wemos : non détecté</span>\n\n" +
+          escapeHtml(out)
+        );
+      }
+    }
+
+    function rebootWemos() {
+      closeMenu();
+      if (!confirm("Redémarrer le Wemos ?")) return;
+      runEndpoint("/reboot", "Reboot Wemos", 5000);
+    }
+
+    loadSettings();
+
+    setHomeStatus("checking", "détection en cours...", "");
+
+    checkWemos(false);
+
+    setInterval(() => {
+      if (!garageBusy) {
+        checkWemos(false);
+      }
+    }, 15000);
+  </script>
+</body>
+
+</html>
