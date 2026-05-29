@@ -331,7 +331,7 @@
     }
 
     .mainButton.loading .doorFill {
-      animation: garageFill 14s linear forwards;
+      animation: garageFill 17s linear forwards;
     }
 
     .mainButton.loading .doorShine {
@@ -646,7 +646,7 @@
     const DEFAULT_NORMAL = "http://192.168.1.29";
     const DEFAULT_BACKUP = "http://192.168.4.1";
 
-    const DOOR_MOVE_MS = 14000;
+    const DOOR_MOVE_MS = 17000;
     let garageBusy = false;
     let garageCountdown = null;
     let garageAnimationStart = 0;
@@ -900,7 +900,7 @@
 
       text.innerHTML = "MOUVEMENT<br>EN COURS";
 
-      let remaining = 14;
+      let remaining = 17
       timer.textContent = remaining + "s";
 
       garageCountdown = setInterval(() => {
@@ -926,7 +926,7 @@
       btn.classList.remove("loading", "boom", "failed");
 
       text.innerHTML = "OUVRIR<br>FERMER";
-      timer.textContent = "14s";
+      timer.textContent = "17s";
 
       garageBusy = false;
     }
@@ -997,7 +997,7 @@
         "<span class='okLine'>Wemos : détecté</span>\n" +
         "<b>Via :</b> " + escapeHtml(r.base) + "\n" +
         "<b>Mode :</b> " + escapeHtml(r.mode) + "\n\n" +
-        "Animation en cours : 14 secondes."
+        "Animation en cours : 17 secondes."
       );
 
       await finishGarageAnimation();
